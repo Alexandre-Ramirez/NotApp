@@ -1,68 +1,80 @@
 package ch.cpnv.notapp
 
-import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
-import android.widget.ImageButton
-import androidx.activity.enableEdgeToEdge
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Spinner
+import android.widget.Switch
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import ch.cpnv.comptapp.data.Note
-import ch.cpnv.comptapp.data.NoteDAO
-import com.google.android.material.button.MaterialButton
+import ch.cpnv.notapp.data.Note
+import ch.cpnv.notapp.data.NoteDAO
 
 class NoteListActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: NoteAdapter
     private lateinit var noteDAO: NoteDAO
+    private var notesList: List<Note> = emptyList()
+
+    private lateinit var switchSort: Switch
+    private lateinit var spinnerSort: Spinner
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // enableEdgeToEdge()
         setContentView(R.layout.activity_note_list)
 
-        recyclerView = findViewById(R.id.a2_recycler_notes)
         noteDAO = NoteDAO(this)
 
+        recyclerView = findViewById(R.id.recyclerViewNotes)
         recyclerView.layoutManager = LinearLayoutManager(this)
 
-        adapter = NoteAdapter(noteDAO.getAll(), ::deleteNote)
+        switchSort = findViewById(R.id.switchSort)
+        spinnerSort = findViewById(R.id.spinnerSort)
 
-        recyclerView.adapter = adapter
+        // Configuration du spinner
+        val sortOptions = arrayOf("Date (plus récent en haut)", "Priorité (de 1 à 5)")
+        spinnerSort.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, sortOptions)
 
-        val btnNew = this.findViewById<MaterialButton>(R.id.a2_btn_new)
-        val btnBack = this.findViewById<MaterialButton>(R.id.a2_btn_back)
+        // Gestion du Switch
+        switchSort.setOnCheckedChangeListener { _, _ -> updateListDisplay() }
 
-        btnBack.setOnClickListener {
-            // REMARQUE : juste un finish pas de startActivity(intent)
-            finish()
-        }
-
-        btnNew.setOnClickListener {
-            val intent = Intent(this, AddEditNoteActivity::class.java)
-            startActivity(intent)
-        }
-
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
+        // Gestion du Spinner
+        spinnerSort.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (switchSort.isChecked) {
+                    updateListDisplay()
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
     }
 
     override fun onResume() {
         super.onResume()
-        // REMARQUE :
-        // remettre la liste à jour
-        adapter.update(noteDAO.getAll())
+        notesList = noteDAO.getAllNotes()
+        updateListDisplay()
     }
 
-    fun deleteNote(note: Note){
-        noteDAO.delete(note.id)
-        adapter.update(noteDAO.getAll())
+    private fun updateListDisplay() {
+        var displayList = notesList
+
+        if (switchSort.isChecked) {
+            displayList = when (spinnerSort.selectedItemPosition) {
+                0 -> notesList.sortedByDescending { it.date } // Date
+                1 -> notesList.sortedBy { it.priority } // Priorité
+                else -> notesList
+            }
+        }
+
+        if (!::adapter.isInitialized) {
+            adapter = NoteAdapter(displayList) { note ->
+            }
+            recyclerView.adapter = adapter
+        } else {
+            adapter.updateData(displayList)
+        }
     }
 }

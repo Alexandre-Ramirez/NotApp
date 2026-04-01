@@ -1,81 +1,94 @@
 package ch.cpnv.notapp
 
+import android.app.DatePickerDialog
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
-import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import ch.cpnv.comptapp.data.Note
-import ch.cpnv.comptapp.data.NoteDAO
-import ch.cpnv.comptapp.data.NoteType
+import ch.cpnv.notapp.data.Note
+import ch.cpnv.notapp.data.NoteDAO
+import ch.cpnv.notapp.data.NoteType
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 class AddEditNoteActivity : AppCompatActivity() {
-    companion object {
-        const val ID_NOTE = "ID_NOTE"
-    }
+
     private lateinit var noteDAO: NoteDAO
+    private var noteId: Long = -1
+    private var selectedDate: Long = System.currentTimeMillis()
+
+    private lateinit var etTitle: EditText
+    private lateinit var etText: EditText
+    private lateinit var spinnerType: Spinner
+    private lateinit var spinnerPriority: Spinner
+    private lateinit var tvDate: TextView
+    private lateinit var btnPickDate: Button
+    private lateinit var btnSave: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_add_note)
-        //Remarque : n'est pas idéal car démultiplie les conneyion vers la db!
+        setContentView(R.layout.activity_add_edit_note)
+
         noteDAO = NoteDAO(this)
 
-        val et_title = this.findViewById<EditText>(R.id.a3_et_title)
-        val et_text = this.findViewById<EditText>(R.id.a3_et_text)
+        etTitle = findViewById(R.id.etTitle)
+        etText = findViewById(R.id.etText)
+        spinnerType = findViewById(R.id.spinnerType)
+        spinnerPriority = findViewById(R.id.spinnerPriority)
+        tvDate = findViewById(R.id.tvDate)
+        btnPickDate = findViewById(R.id.btnPickDate)
+        btnSave = findViewById(R.id.btnSave)
 
-        val spinner = this.findViewById<Spinner>(R.id.a3_spinner)
+        spinnerType.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, NoteType.values().map { it.name })
 
-        val bnt_cancel = this.findViewById<Button>(R.id.a3_btn_cancel)
-        val bnt_save = this.findViewById<Button>(R.id.a3_btn_save)
+        // Spinner Priorités (1 à 5)
+        val priorities = arrayOf(1, 2, 3, 4, 5)
+        spinnerPriority.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, priorities)
+        spinnerPriority.setSelection(4)
 
+        updateDateText()
 
-        val categories = NoteType.values()
-        val spinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, categories)
-        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinner.adapter = spinnerAdapter
-
-        bnt_cancel.setOnClickListener {
-            finish()
+        btnPickDate.setOnClickListener {
+            val calendar = Calendar.getInstance()
+            DatePickerDialog(this, { _, year, month, dayOfMonth ->
+                val cal = Calendar.getInstance()
+                cal.set(year, month, dayOfMonth)
+                selectedDate = cal.timeInMillis
+                updateDateText()
+            }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show()
         }
 
-        val idnote = intent.getIntExtra(ID_NOTE, -1)
+        btnSave.setOnClickListener {
+            val title = etTitle.text.toString()
+            val text = etText.text.toString()
+            val type = NoteType.values()[spinnerType.selectedItemPosition]
+            val priority = spinnerPriority.selectedItem as Int
 
-        val editNote = noteDAO.getAll().filter{it.id == idnote}.firstOrNull()
-        if (editNote != null) {
-            et_title.setText(editNote.titre)
-            et_text.setText(editNote.texte)
-            spinner.setSelection(editNote.type.ordinal)
-        }
+            val note = Note(
+                id = if (noteId == -1L) -1 else noteId,
+                title = title,
+                text = text,
+                type = type,
+                priority = priority,
+                date = selectedDate
+            )
 
-        bnt_save.setOnClickListener {
-
-            val title = et_title.text.toString()
-            if (title.isEmpty()) {
-                Toast.makeText(this, "Veuillez entrer un titre", Toast.LENGTH_SHORT).show()
+            if (noteId == -1L) {
+                noteDAO.insert(note)
+            } else {
+                noteDAO.update(note)
             }
-
-            val text = et_text.text.toString()
-
-        if (editNote != null) {
-            noteDAO.update(Note(editNote.id, title,  text, spinner.selectedItem as NoteType))
-        } else {
-            noteDAO.add(Note(titre = title, texte = text, type = spinner.selectedItem as NoteType))
-        }
             finish()
-            // Remarque : pourquoi on ne fait pas de clear ici?
         }
+    }
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
+    private fun updateDateText() {
+        val sdf = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+        tvDate.text = sdf.format(Date(selectedDate))
     }
 }

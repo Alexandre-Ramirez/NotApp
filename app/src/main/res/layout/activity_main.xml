@@ -40,10 +40,17 @@
             android:text="Voir les notes" />
 
         <Button
-            android:id="@+id/a1_"
+            android:id="@+id/a1_btn_ajouter_note"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Ajouter une note" />
+
+        <Button
+            android:id="@+id/btnStats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Statistiques" />
 
     </LinearLayout>
 
