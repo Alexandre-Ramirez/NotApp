@@ -19,7 +19,7 @@
             android:id="@+id/etText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Texte de la note"
+            android:hint="Contenu de la note"
             android:minLines="3"
             android:gravity="top"
             android:layout_marginTop="10dp" />
@@ -27,7 +27,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Type de note :"
+            android:text="Type :"
             android:layout_marginTop="15dp" />
         <Spinner
             android:id="@+id/spinnerType"
@@ -37,7 +37,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Priorité (1=Haut, 5=Bas) :"
+            android:text="Priorité (1 = Urgent, 5 = Bas) :"
             android:layout_marginTop="15dp" />
         <Spinner
             android:id="@+id/spinnerPriority"
@@ -55,14 +55,14 @@
                 android:id="@+id/btnPickDate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Choisir Date" />
+                android:text="Choisir une date" />
 
             <TextView
                 android:id="@+id/tvDate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="15dp"
-                android:text="01.01.2024"
+                android:text="dd.MM.yyyy"
                 android:textSize="16sp" />
         </LinearLayout>
 
@@ -71,8 +71,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="30dp"
-            android:text="Enregistrer"
-            android:backgroundTint="#4CAF50"
+            android:text="ENREGISTRER"
+            android:backgroundTint="#2196F3"
             android:textColor="#FFFFFF" />
 
     </LinearLayout>

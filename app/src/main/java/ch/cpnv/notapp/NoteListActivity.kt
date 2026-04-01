@@ -63,8 +63,8 @@ class NoteListActivity : AppCompatActivity() {
 
         if (switchSort.isChecked) {
             displayList = when (spinnerSort.selectedItemPosition) {
-                0 -> notesList.sortedByDescending { it.date } // Date
-                1 -> notesList.sortedBy { it.priority } // Priorité
+                0 -> notesList.sortedByDescending { it.date }
+                1 -> notesList.sortedBy { it.priority }
                 else -> notesList
             }
         }

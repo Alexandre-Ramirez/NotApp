@@ -28,13 +28,11 @@ class StatActivity : AppCompatActivity() {
         val tvAvgPriority = findViewById<TextView>(R.id.tvAvgPriority)
         val chartContainer = findViewById<FrameLayout>(R.id.chartContainer)
 
-        // Statistiques globales
+
         tvTotalNotes.text = "Nombre total de notes : ${notes.size}"
 
         val avg = if (notes.isNotEmpty()) notes.map { it.priority }.average() else 0.0
         tvAvgPriority.text = "Valeur moyenne des priorités : ${String.format("%.2f", avg)}"
-
-        // Ajout du PieChart via une vue personnalisée
         if (notes.isNotEmpty()) {
             val pieChartView = PieChartView(this, notes)
             chartContainer.addView(pieChartView)
@@ -42,13 +40,11 @@ class StatActivity : AppCompatActivity() {
     }
 }
 
-// Vue Custom pour dessiner le diagramme circulaire sans librairie tierce
 class PieChartView(context: Context, private val notes: List<Note>) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
     private val rectF = RectF()
-    // Couleurs simples pour la séparation (à ajuster selon les types)
     private val colors = listOf(Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW, Color.MAGENTA)
 
     override fun onDraw(canvas: Canvas) {
